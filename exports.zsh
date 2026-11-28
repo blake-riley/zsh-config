@@ -124,3 +124,6 @@ export PIPENV_PYTHON="${PYENV_ROOT}/shims/python"
 
 ###-- pipx
 export PATH="${HOME}/.local/bin:${PATH}"  # pipx
+
+#----- LMSTUDIO ----- -----------------------#
+export PATH="${PATH}:${HOME}/.lmstudio/bin"
