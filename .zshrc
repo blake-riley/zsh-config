@@ -49,7 +49,7 @@ case `uname` in
 	Darwin)
 		if [[ -v TERM_PROGRAM ]] && [[ ${TERM_PROGRAM} == "vscode" ]]
 		then :
-		else 
+		else
 			${HOME}/.zsh/archey-osx/archey.sh --orange --packager --localip
 		fi
 	;;

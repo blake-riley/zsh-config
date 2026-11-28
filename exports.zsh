@@ -51,7 +51,7 @@ if exist rbenv; then
 	_evalcache rbenv init --no-rehash - zsh;
 	() {  # cached rbenv rehash
 		rbenvrehashfile="${XDG_CACHE_HOME:-${HOME}/.cache}/last-rbenv-rehash"
-		if [ -e "$rbenvrehashfile" ] && test `find "$rbenvrehashfile" -mmin -360`; then 
+		if [ -e "$rbenvrehashfile" ] && test `find "$rbenvrehashfile" -mmin -360`; then
 			:  # don't rehash if less than 6 hrs old
 		else
 			command rbenv rehash && touch $rbenvrehashfile;
@@ -80,7 +80,7 @@ if exist pyenv; then
 	_evalcache pyenv init --path --no-rehash - zsh; # ~15 ms, no-rehash saves ~125 ms (pyenv/pyenv#784)
 	() {  # cached pyenv rehash
 		pyenvrehashfile="${XDG_CACHE_HOME:-${HOME}/.cache}/last-pyenv-rehash"
-		if [ -e "$pyenvrehashfile" ] && test `find "$pyenvrehashfile" -mmin -360`; then 
+		if [ -e "$pyenvrehashfile" ] && test `find "$pyenvrehashfile" -mmin -360`; then
 			:  # don't rehash if less than 6 hrs old
 		else
 			command pyenv rehash && touch $pyenvrehashfile;
