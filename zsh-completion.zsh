@@ -2,6 +2,7 @@
 
 #--- Homebrew zsh completion
 exist brew && fpath=($(brew --prefix)/share/zsh-completions $fpath)
+exist brew && fpath=($(brew --prefix)/share/zsh/site-functions $fpath)
 
 #--- Personal zsh completions
 fpath=($HOME/.zsh/zsh-completions $fpath)
