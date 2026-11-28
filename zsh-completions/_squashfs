@@ -1,0 +1,301 @@
+#compdef mksquashfs unsquashfs
+
+# ------------------------------------------------------------------------------
+# Copyright (c) 2019 Github zsh-users - http://github.com/zsh-users
+# All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#     * Redistributions of source code must retain the above copyright
+#       notice, this list of conditions and the following disclaimer.
+#     * Redistributions in binary form must reproduce the above copyright
+#       notice, this list of conditions and the following disclaimer in the
+#       documentation and/or other materials provided with the distribution.
+#     * Neither the name of the zsh-users nor the
+#       names of its contributors may be used to endorse or promote products
+#       derived from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+# WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL ZSH-USERS BE LIABLE FOR ANY
+# DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+# LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+# ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+# ------------------------------------------------------------------------------
+# Description
+# -----------
+#
+#  Completion script for mksquashfs (https://github.com/plougher/squashfs-tools/).
+#
+# ------------------------------------------------------------------------------
+# Authors
+# -------
+#
+#  * Blake Riley (https://github.com/blake-riley)
+#
+# ------------------------------------------------------------------------------
+
+# mksquashfs /Volumes/FUROENERGY ~/Desktop/FuroEnergy.zstd.sqsh -comp zstd -Xcompression-level 22
+
+typeset -gA blklastcomp # DEBUG -A
+typeset -g thiswashit
+
+# _squashfs_compressor_options() {
+#   # _values "compressor" gzip lzo lzma lz4 xz zstd;
+#   # (( ${+opt_args[-comp]} )) && \
+#   # thiswashit=":::compressor_options:::\n@\n${(@kv)@[@]}\nargs\n${args}\nwords\n${words}\ncompargs\n${compargs}\ncompressor\n${compressor}\nopt_args\n${(@kv)opt_args[@]}\nval_args\n${(@kv)val_args[@]}\ncontext\n${context}\nline\n${line}\nstate\n${state}\nvariant\n${variant}\nstate_descr\n${state_descr}\ndefault\n${default}" && \
+#   case "${opt_args[-comp]}" in
+#     gzip)
+#       args+=(
+#         '(-Xcompression-level)'-Xcompression-level"[choose compression-level (should be 1 .. 9, default 9)]":"compression-level":_values "compression level" 1 2 3 4 5 6 7 8 9
+#         '(-Xwindow-size)'-Xwindow-size"[choose window-size (should be 8 .. 15, default 15)]":"window-size":_values "window size" 8 9 10 11 12 13 14 15
+#         '(-Xstrategy)'-Xstrategy"[<strategy1,strategy2,...,strategyN> Compress using strategy1,strategy2,...,strategyN in turn and choose the best compression. Available strategies: default, filtered, huffman_only, run_length_encoded and fixed]"
+#       )
+#     ;|
+#     lzo)
+#       args+=(
+#         '(-Xalgorithm)'-Xalgorithm"[<algorithm> Where <algorithm> is one of: lzo1x_1, lzo1x_1_11, lzo1x_1_12, lzo1x_1_15, lzo1x_999 (default)]"
+#         '(-Xcompression-level)'-Xcompression-level"[choose compression-level (should be 1 .. 9, default 8). Only applies to lzo1x_999 algorithm.]":"compression-level":_values "compression level" 1 2 3 4 5 6 7 8 9
+#       )
+#     ;|
+#     lz4)
+#       args+=(
+#         '(-Xhc)'-Xhc"[Compress using LZ4 High Compression]"
+#       )
+#     ;|
+#     lzma)
+#     ;|
+#     zstd)
+#       thiswashit=":::zstd:::\n@\n${(@kv)@[@]}\nargs\n${args}\nwords\n${words}\ncompargs\n${compargs}\ncompressor\n${compressor}\nopt_args\n${(@kv)opt_args[@]}\nval_args\n${(@kv)val_args[@]}\ncontext\n${context}\nline\n${line}\nstate\n${state}\nvariant\n${variant}\nstate_descr\n${state_descr}\ndefault\n${default}" && \
+#       args+=(
+#         '(-Xcompression-level)'-Xcompression-level"[choose compression-level (should be 1 .. 22, default 15)]"
+#         # :"compression-level":_values "compression level" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22
+#       )
+#     ;|
+#     xz)
+#       args+=(
+#         '(-Xbcj)'-Xbcj"[<filter1,filter2,...,filterN> Compress using filter1,filter2,...,filterN in turn (in addition to no filter), and choose the best compression. Available filters: x86, arm, armthumb, powerpc, sparc, ia64]"
+#         '(-Xdict-size)'-Xdict-size"[<dict-size> Use <dict-size> as the XZ dictionary size.  The dictionary size can be specified as a percentage of the block size, or as an absolute value.  The dictionary size must be less than or equal to the block size and 8192 bytes or larger.  It must also be storable in the xz header as either 2^n or as 2^n+2^(n+1). Example dict-sizes are 75%, 50%, 37.5%, 25%, or 32K, 16K, 8K etc.]"
+#       )
+#     ;|
+#     *)
+#       args+=(
+#         '(-Xhelp)'-Xhelp"[print compressor options for selected compressor]"
+#       )
+#     ;;
+#   esac
+# }
+
+_squashfs_compressor_options_gzip () {
+  local -a cargs
+  cargs=(
+    '(-Xcompression-level)'-Xcompression-level"[choose compression-level (should be 1 .. 9, default 9)]" #:"compression-level":_values "compression level" 1 2 3 4 5 6 7 8 9
+    '(-Xwindow-size)'-Xwindow-size"[choose window-size (should be 8 .. 15, default 15)]":"window-size":_values "window size" 8 9 10 11 12 13 14 15
+    '(-Xstrategy)'-Xstrategy"[<strategy1,strategy2,...,strategyN> Compress using strategy1,strategy2,...,strategyN in turn and choose the best compression. Available strategies: default, filtered, huffman_only, run_length_encoded and fixed]"
+  )
+  args+="${cargs[@]}"
+}
+_squashfs_compressor_options_lzo () {
+  local -a cargs
+  cargs=(
+    '(-Xalgorithm)'-Xalgorithm"[<algorithm> Where <algorithm> is one of: lzo1x_1, lzo1x_1_11, lzo1x_1_12, lzo1x_1_15, lzo1x_999 (default)]"
+    '(-Xcompression-level)'-Xcompression-level"[choose compression-level (should be 1 .. 9, default 8). Only applies to lzo1x_999 algorithm.]":"compression-level":_values "compression level" 1 2 3 4 5 6 7 8 9
+  )
+  args+="${cargs[@]}"
+}
+_squashfs_compressor_options_lz4 () {
+  local -a cargs
+  cargs=(
+    '(-Xhc)'-Xhc"[Compress using LZ4 High Compression]"
+  )
+  args+="${cargs[@]}"
+}
+_squashfs_compressor_options_lzma () {
+  local -a cargs
+  cargs=()
+  args+="${cargs[@]}"
+}
+_squashfs_compressor_options_zstd () {
+  local -a cargs
+  thiswashit=":::zstd:::\n@\n${(@kv)@[@]}\nargs\n${args}\nwords\n${words}\ncompargs\n${compargs}\ncompressor\n${compressor}\nopt_args\n${(@kv)opt_args[@]}\nval_args\n${(@kv)val_args[@]}\ncontext\n${context}\nline\n${line}\nstate\n${state}\nvariant\n${variant}\nstate_descr\n${state_descr}\ndefault\n${default}"
+  cargs=(
+    '(-Xcompression-level)'-Xcompression-level"[choose compression-level (should be 1 .. 22, default 15)]" #:"compression-level":_values "compression level" 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22
+  )
+  args+="${cargs[@]}"
+}
+_squashfs_compressor_options_xz () {
+  local -a cargs
+  cargs=(
+    '(-Xbcj)'-Xbcj"[<filter1,filter2,...,filterN> Compress using filter1,filter2,...,filterN in turn (in addition to no filter), and choose the best compression. Available filters: x86, arm, armthumb, powerpc, sparc, ia64]"
+    '(-Xdict-size)'-Xdict-size"[<dict-size> Use <dict-size> as the XZ dictionary size.  The dictionary size can be specified as a percentage of the block size, or as an absolute value.  The dictionary size must be less than or equal to the block size and 8192 bytes or larger.  It must also be storable in the xz header as either 2^n or as 2^n+2^(n+1). Example dict-sizes are 75%, 50%, 37.5%, 25%, or 32K, 16K, 8K etc.]"
+  )
+  args+="${cargs[@]}"
+}
+
+_squashfs_compressor_options () {
+  # thiswashit=":::zstd:::\n@\n${(@kv)@[@]}\nargs\n${args}\nwords\n${words}\ncompargs\n${compargs}\ncompressor\n${compressor}\nopt_args\n${(@kv)opt_args[@]}\nval_args\n${(@kv)val_args[@]}\ncontext\n${context}\nline\n${line}\nstate\n${state}\nvariant\n${variant}\nstate_descr\n${state_descr}\ndefault\n${default}"
+  args+=(
+      '(-Xhelp)'-Xhelp"[print compressor options for selected compressor]"
+  )
+}
+
+_squashfs() {
+    local curcontext="$curcontext" context line state state_descr variant default opt_args val_args expl
+    typeset -A opt_args val_args # opt_args is an associative array
+    local -a args
+
+    args=( # optargs which terminate
+      "(- *)"{-h,--help}'[display usage information]'
+      "(- *)"{-v,-version}'[print version, licence and copyright information]'
+    )
+    args+=( # listed optargs
+      '(-p -processors)'{-p,-processors}"[<number> use <number> processors. By default will use number of processors available]":"<nproc>":
+    )
+
+    case $service in
+      mksquashfs)
+        args+=(
+            '(-no-exports)'-no-exports"[don't make the filesystem exportable via NFS]"
+            '(-no-sparse)'-no-sparse"[don't detect sparse files]"
+            '(-xattrs -no-xattrs)'-xattrs"[store extended attributes (default)]"
+            '(-xattrs -no-xattrs)'-no-xattrs"[don't store extended attributes]"
+            '(-noI -noInodeCompression)'{-noI,-noInodeCompression}"[do not compress inode table]"
+            '(-noD -noDataCompression)'{-noD,-noDataCompression}"[do not compress data blocks]"
+            '(-noF -noFragmentCompression)'{-noF,-noFragmentCompression}"[do not compress fragment blocks]"
+            '(-noX -noXattrCompression)'{-noX,-noXattrCompression}"[do not compress extended attributes]"
+            '(-always-use-fragments -no-fragments)'-always-use-fragments"[use fragment blocks for files larger than block size]"
+            '(-always-use-fragments -no-fragments)'-no-fragments"[do not use fragments]"
+            '(-no-duplicates)'-no-duplicates"[do not perform duplicate checking]"
+            '(-all-root -root-owned)'{-all-root,-root-owned}"[make all files owned by root]"
+            '(-nopad)'-nopad"[do not pad filesystem to a multiple of 4K]"
+            '(-keep-as-directory)'-keep-as-directory"[if one source directory is specified, create a root directory containing that directory, rather than the contents of the directory]"
+            '(-wildcards)'-wildcards"[Allow extended shell wildcards (globbing) to be used in exclude dirs/files]"
+            '(-regex)'-regex"[Allow POSIX regular expressions to be used in exclude dirs/files]"
+            '(-noappend)'-noappend"[do not append to existing filesystem]"
+            '(-exit-on-error)'-exit-on-error"[treat normally ignored errors as fatal]"
+            '(-recover -no-recovery)'-no-recovery"[don't generate a recovery file]"
+            '(-info)'-info"[print files written to filesystem]"
+            '(-progress -no-progress)'-progress"[display progress bar when using the -info option]"
+            '(-progress -no-progress)'-no-progress"[don't display the progress bar]"
+        )
+        args+=( # freeform optarg
+            '(-b)'-b"[set data block to <block_size>. Default 128K (bytes). Optionally a suffix of K or M can be given to specify Kbytes or Mbytes respectively]":"<block_size>": 
+            '(-mem)'-mem"[<size> Use <size> physical memory. Currently set to 1922M. Optionally a suffix of K, M or G can be given to specify Kbytes, Mbytes or Gbytes respectively]":"<size>": 
+            '(-root-becomes)'-root-becomes"[<name> when appending source files/directories, make the original root become a subdirectory in the new root called <name>, rather than adding the new source items to the original root]":"<root-name>": 
+            '(-recover -no-recovery)'-recover"[<name> recover filesystem data using recovery file <name>]":"<recovery-file>": 
+            '(-p)'-p"[<pseudo-definition> add pseudo file definition]":"<pseudo-definition>": 
+            '(-pf)'-pf"[<pseudo-file> add list of pseudo file definitions]":"<pseudo-file": 
+            '(-sort)'-sort"[<sort_file> sort files according to priorities in <sort_file>. One file or dir with priority per line. Priority -32768 to 32767, default priority 0]":"<sort_file>": 
+            '(-ef)'-ef"[<exclude_file> list of exclude dirs/files. One per line]":"<exclude_file>": 
+        )
+        args+=( # listed optargs
+            '(-comp)'-comp"[select compression algorithm]":"compressor":"(gzip lzo lzma lz4 xz zstd)"
+            # '(-comp)'-comp"[select compression algorithm]":"compressor":"->compressor_options"
+            '(-force-uid)'-force-uid"[<uid> set all file uids to uid]":"<uid>": 
+            '(-force-gid)'-force-gid"[<gid> set all file gids to gid]":"<gid>": 
+        )
+        args+=( # compressor specific optargs # IT IS VERY DIFFICULT/IMPOSSIBLE TO INSERT THESE INTO ARGS AFTER A COMPRESSOR IS CHOSEN
+            '(-Xhelp)'-Xhelp"[print compressor options for selected compressor]"
+            '(-Xcompression-level)'-Xcompression-level"[(zstd,gzip,lzo) choose compression-level (zstd_max=22, gzip_max=9, lzo_max=9)]":"compression-level":"{_values 'compression level' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22}"
+            '(-Xwindow-size)'-Xwindow-size"[(gzip) choose window-size (should be 8 .. 15, default 15)]":"window-size":"{_values 'window size' 8 9 10 11 12 13 14 15}"
+            '(-Xstrategy)'-Xstrategy"[(gzip) <strategy1,strategy2,...,strategyN> Compress using strategy1,strategy2,...,strategyN in turn and choose the best compression.]":"compression-strategy":"{_values -s , 'compression strategy' default filtered huffman_only run_length_encoded fixed}"
+            '(-Xalgorithm)'-Xalgorithm"[(lzo) choose compression <algorithm>]":"algorithm":"{_values algorithm lzo1x_1 lzo1x_1_11 lzo1x_1_12 lzo1x_1_15 lzo1x_999}"
+            '(-Xhc)'-Xhc"[(lz4) Compress using LZ4 High Compression]"
+            '(-Xbcj)'-Xbcj"[(xz) Compress using filter1,filter2,...,filterN in turn (in addition to no filter), and choose the best compression.]":"compression-filter":"{_values -s , 'compression filter' x86 arm armthumb powerpc sparc ia64}"
+            '(-Xdict-size)'-Xdict-size"[(xz) <dict-size> Use <dict-size> as the XZ dictionary size.  The dictionary size can be specified as a percentage of the block size, or as an absolute value.  The dictionary size must be less than or equal to the block size and 8192 bytes or larger.  It must also be storable in the xz header as either 2^n or as 2^n+2^(n+1). Example dict-sizes are 75%, 50%, 37.5%, 25%, or 32K, 16K, 8K etc.]"
+        )
+      ;;
+      unsquashfs)
+        args+=( # standalone optargs
+          '(-)'{-l,-ls}"[list filesystem, but don't unsquash]"
+          '(-)'{-ll,-lls}"[list filesystem with file attributes (like ls -l output), but don't unsquash]"
+          '(-)'{-s,-stat}"[display filesystem superblock information]"
+        )
+        args+=(
+          '(-n -no-progress)'{-n,-no-progress}"[don't display the progress bar]"
+          '(-x -xattrs -u -user-xattrs -no -no-xattrs)'{-no,-no-xattrs}"[don't extract xattrs in file system (default)]"
+          '(-x -xattrs -u -user-xattrs -no -no-xattrs)'{-x,-xattrs}"[extract xattrs in file system (unsupported)]"
+          '(-x -xattrs -u -user-xattrs -no -no-xattrs)'{-u,-user-xattrs}"[only extract user xattrs in file system. Enables extracting xattrs]"
+          '(-i -info -li -linfo)'{-i,-info}"[print files as they are unsquashed]"
+          '(-i -info -li -linfo)'{-li,-linfo}"[print files as they are unsquashed with file attributes (like ls -l output)]"
+          '(-f -force)'{-f,-force}"[if file already exists then overwrite]"
+          '(-r -regex)'{-r,-regex}"[treat extract names as POSIX regular expressions rather than use the default shell wildcard expansion (globbing)]"
+        )
+        args+=( # freeform optarg
+          '(-d -dest)'{-d,-dest}'[<pathname> unsquash to <pathname>, default "squashfs-root"]':"<pathname>": 
+          '(-o -offset)'{-o,-offset}'[<bytes> skip <bytes> at start of input file, default "0"]':"<offset-bytes>": 
+          '(-e -ef)'{-e,-ef}"[<extract file> list of directories or files to extract. One per line]":"<extract file>": 
+          '(-da -data-queue)'{-da,-data-queue}"[<size> Set data queue to <size> Mbytes. Default 256 Mbytes]":"<data-queue-size>": 
+          '(-fr -frag-queue)'{-fr,-frag-queue}"[<size> Set fragment queue to <size> Mbytes. Default 256 Mbytes]":"<frag-queue-size>": 
+        )
+      ;;
+    esac
+
+    _arguments -C ${args[@]} '*:file:->files' && ret=0
+
+    case $state in
+        files)
+            blklastcomp=("${(@kv)opt_args}"); # DEBUG
+            if [[ $service = unsquashfs ]]; then # && (( ! ${+opt_args[-d]} )); then
+              _wanted files expl squashfile _files -g '^(#i)*.(sqsh)(-.)' && return
+            else
+              _files "$expl[@]" -/ && return
+            fi
+        ;;
+        # compressor_options)
+        #     # _values "compressor" \
+        #     #     gzip:gzip:_squashfs_compressor_options_gzip \
+        #     #     lzo:lzo:_squashfs_compressor_options_lzo \
+        #     #     lzma:lzma:_squashfs_compressor_options_lzma \
+        #     #     lz4:lz4:_squashfs_compressor_options_lz4 \
+        #     #     xz:xz:_squashfs_compressor_options_xz \
+        #     #     zstd:zstd:_squashfs_compressor_options_zstd
+        #     # _values -C "compressor" \
+        #     #     "gzip"::"gzip":"{_squashfs_compressor_options_gzip}" \
+        #     #     "lzo"::"lzo":"{_squashfs_compressor_options_lzo}" \
+        #     #     "lzma"::"lzma":"{_squashfs_compressor_options_lzma}" \
+        #     #     "lz4"::"lz4":"{_squashfs_compressor_options_lz4}" \
+        #     #     "xz"::"xz":"{_squashfs_compressor_options_xz}" \
+        #     #     "zstd"::"zstd":"{_squashfs_compressor_options_zstd}"
+        #     # _values -C "compressor" \
+        #     #     "gzip"::"gzip":"->gzip" \
+        #     #     "lzo"::"lzo":"->lzo" \
+        #     #     "lzma"::"lzma":"->lzma" \
+        #     #     "lz4"::"lz4":"->lz4" \
+        #     #     "xz"::"xz":"->xz" \
+        #     #     "zstd"::"zstd":"->zstd"
+        #     # case $state in
+        #     #     gzip)
+        #     #       thiswashit+="gzip)"
+        #     #     ;;
+        #     #     lzo)
+        #     #       thiswashit+="lzo)"
+        #     #     ;;
+        #     #     lzma)
+        #     #       thiswashit+="lzma)"
+        #     #     ;;
+        #     #     lz4)
+        #     #       thiswashit+="lz4)"
+        #     #     ;;
+        #     #     xz)
+        #     #       thiswashit+="xz)"
+        #     #     ;;
+        #     #     zstd)
+        #     #       thiswashit+="zstd)"
+        #     #     ;;
+        #     # esac
+
+        #     # # DEBUGGING
+        #     # thiswashit=":::compopt:::\n@\n${(@kv)@[@]}\nargs\n${args}\nwords\n${words}\ncompargs\n${compargs}\ncompressor\n${compressor}\nopt_args\n${(@kv)opt_args[@]}\nval_args\n${(@kv)val_args[@]}\ncontext\n${context}\ncurcontext\n${curcontext}\nline\n${line}\nstate\n${state}\nvariant\n${variant}\nstate_descr\n${state_descr}\ndefault\n${default}"
+        #     # _squashfs_compressor_options && return
+        # ;;
+    esac
+
+    return ret
+}
+
+_squashfs "$@"
