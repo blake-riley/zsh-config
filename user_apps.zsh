@@ -32,11 +32,13 @@ fi
 }
 
 ##--- APBS
-export PATH="${PATH}:$(dirname '/Applications/APBS.app/Contents/MacOS/apbs_term')"
+[[ -d /Applications/APBS.app ]] && export PATH="${PATH}:/Applications/APBS.app/Contents/MacOS"
 ##--- Amber
-export AMBERHOME="${HOME}/opt/ambertools22/amber22"
-export CPPTRAJHOME="${HOME}/opt/ambertools22/amber22_src/AmberTools/src/cpptraj"
-export PATH="${AMBERHOME}/bin:${PATH}"
+if [[ -d ${HOME}/opt/ambertools22 ]]; then
+	export AMBERHOME="${HOME}/opt/ambertools22/amber22"
+	export CPPTRAJHOME="${HOME}/opt/ambertools22/amber22_src/AmberTools/src/cpptraj"
+	export PATH="${AMBERHOME}/bin:${PATH}"
+fi
 ##--- Gromacs
 # source /usr/local/share/gromacs/GMXRC.bash
 ##--- Rosetta
@@ -46,7 +48,7 @@ export PATH="${AMBERHOME}/bin:${PATH}"
 ##--- Phenix
 # source /Applications/phenix-1.19.2-4158/phenix_env.sh
 ##--- XDS
-export PATH="${PATH}:/opt/xds/bin"
+[[ -d /opt/xds ]] && export PATH="${PATH}:/opt/xds/bin"
 
 ##--- Kubernetes (arkade k3s)
 export PATH="${PATH}:${HOME}/.arkade/bin"

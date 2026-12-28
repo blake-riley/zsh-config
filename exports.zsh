@@ -41,7 +41,7 @@ fi
 
 #------ LANGUAGES ----- -----------------------#
 ##--- Android ---
-export ANDROID_HOME="/usr/local/opt/android-sdk"
+[[ -d ${HOME}/Library/Android/sdk ]] && export ANDROID_HOME="${HOME}/Library/Android/sdk"
 
 ##--- Ruby ---
 # ruby<2.4 is not compatible with openssl@1.1 (https://github.com/rbenv/ruby-build/issues/1353#issuecomment-573414540)
@@ -89,27 +89,12 @@ if exist pyenv; then
 fi
 # if exist pyenv-virtualenv-init; then _evalcache pyenv-virtualenv-init -; fi
 
-###-- conda
-if exist brew; then
-	export CONDA_EXE="$(brew --caskroom)/miniconda/base/bin/conda";
-	if [ -x "${CONDA_EXE}" ]; then _evalcache "${CONDA_EXE}" shell.zsh hook; fi;
-fi
-
 ###-- mamba
 # >>> mamba initialize >>>
 if [[ -n ${HOMEBREW_PREFIX} ]]; then
 	export MAMBA_EXE="${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba";
 	export MAMBA_ROOT_PREFIX="${HOME}/.micromamba";
 	if [ -x "${MAMBA_EXE}" ]; then _evalcache "${MAMBA_EXE}" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX"; fi;
-fi
-
-# Don't activate the base environment of conda (let pyenv reign)
-# If .condarc already exists, assume the user has set their prefs correctly.
-if exist conda && [ ! -f "${HOME}/.condarc" ]; then
-	# Only run this if conda is a function, otherwise conda hasn't been imported properly yet
-	if (( $+functions[conda] )); then
-		conda config --set auto_activate_base false;
-	fi
 fi
 
 ###-- pipenv
