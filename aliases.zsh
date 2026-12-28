@@ -1,11 +1,11 @@
 #!/usr/bin/env zsh
 
 #------ ls family ----- -----------------------#
-case `uname` in
-	Darwin)
+case ${OSTYPE} in
+	darwin*)
 		alias ls='ls -hFG'      	# add colors and */=>@| indicators
 	;;
-	Linux)
+	linux*)
 		alias ls='ls -hF --color'	# add colors and */=>@| indicators
 	;;
 esac
@@ -36,8 +36,8 @@ alias brewfetch="brew outdated | cut -d ' ' -f 1 | xargs brew fetch"
 alias cpv="rsync -poghb --backup-dir=/tmp/rsync -e /dev/null --progress --"
 
 #---- applications ---- -----------------------#
-case `uname` in
-	Darwin)
+case ${OSTYPE} in
+	darwin*)
 		#--- VMD
 		alias vmd='/Applications/VMD-1.9.4.app/Contents/vmd/vmd_MACOSXX86'
 		alias vmdtext='/Applications/VMD-1.9.4.app/Contents/vmd/vmd_MACOSXX86 -dispdev text'
