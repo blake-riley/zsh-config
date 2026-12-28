@@ -18,6 +18,13 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 
+#----- Homebrew prefix (`brew --prefix` is slow) -#
+if [[ -x /opt/homebrew/bin/brew ]]; then
+	export HOMEBREW_PREFIX=/opt/homebrew   # Apple silicon
+elif [[ -x /usr/local/bin/brew ]]; then
+	export HOMEBREW_PREFIX=/usr/local      # Intel
+fi
+
 #----- zsh modules ---- -----------------------#
 autoload -U promptinit && promptinit
 # autoload -U compinit && compinit

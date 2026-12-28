@@ -35,7 +35,7 @@ export PATH="${AMBERHOME}/bin:${PATH}"
 ##--- Gromacs
 # source /usr/local/share/gromacs/GMXRC.bash
 ##--- Rosetta
-exist brew && export ROSETTA3_DB="$(brew --prefix)/opt/rosetta/database"
+[[ -d ${HOMEBREW_PREFIX}/opt/rosetta/database ]] && export ROSETTA3_DB="${HOMEBREW_PREFIX}/opt/rosetta/database"
 ##--- CCP4
 # source /Applications/ccp4-7.1/bin/ccp4.setup-sh
 ##--- Phenix

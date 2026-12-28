@@ -1,3 +1,3 @@
 #!/usr/bin/env zsh
 
-exist brew && source "$(brew --prefix)/opt/fzf/shell/key-bindings.zsh"
+[[ -d ${HOMEBREW_PREFIX}/opt/fzf ]] && source "${HOMEBREW_PREFIX}/opt/fzf/shell/key-bindings.zsh"

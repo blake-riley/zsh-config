@@ -21,17 +21,10 @@ export PATH="${HOME}/bin:${PATH}"  # personal apps
 export PATH="${HOME}/.iterm2/bin:${PATH}"  # iterm2_shell_integrations
 
 # Homebrew path
-CPU=$(uname -p)
-if exist brew && [[ "$CPU" == "arm" ]]; then
-	export PATH="/opt/homebrew/bin:$PATH"
-	alias oldbrew=/usr/local/bin/brew
-else
-	export PATH="/usr/local/bin:/usr/local/sbin:$PATH"
-fi
+export PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:$PATH"
 
 # export HOMEBREW_BUILD_FROM_SOURCE=1
-hostname=$(hostname | sed 's/.local//g')
-case $hostname in
+case ${HOST} in
 	*Tangor*)	unset HOMEBREW_CASK_OPTS ;;
 	*)		export HOMEBREW_CASK_OPTS="--appdir=${HOME}/Applications" ;;
 esac
@@ -104,8 +97,8 @@ fi
 
 ###-- mamba
 # >>> mamba initialize >>>
-if exist brew; then
-	export MAMBA_EXE="$(brew --prefix)/opt/micromamba/bin/micromamba";
+if [[ -n ${HOMEBREW_PREFIX} ]]; then
+	export MAMBA_EXE="${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba";
 	export MAMBA_ROOT_PREFIX="${HOME}/.micromamba";
 	if [ -x "${MAMBA_EXE}" ]; then _evalcache "${MAMBA_EXE}" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX"; fi;
 fi
