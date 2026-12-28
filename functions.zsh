@@ -95,8 +95,6 @@ magic-enter () {
           zle accept-line
         fi
 }
-zle -N magic-enter
-bindkey "^M" magic-enter
 
 function exist () {
   command -v $1 1>/dev/null 2>&1
