@@ -54,3 +54,6 @@ case `uname` in
 		fi
 	;;
 esac
+
+# Rust toolchain (Homebrew rustup proxies first; ~/.cargo/bin holds cargo-installed tools)
+export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
