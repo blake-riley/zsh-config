@@ -5,16 +5,15 @@
 export EJSON_KEYDIR="${HOME}/.local/share/ejson"
 export ZSH_SECRETS_FILE="${HOME}/.zsh/.secrets.ejson"
 
-# Decrypted per call, so it isn't in the environment of every process
+# Decrypted per call, so they aren't in the environment of every process
 if (( $+commands[ejson] && $+commands[jq] )); then
 	function brew {
 		HOMEBREW_GITHUB_API_TOKEN="$(get_secret ${ZSH_SECRETS_FILE} HOMEBREW_GITHUB_API_TOKEN)" command brew "$@"
 	}
+	function ,update-paperpile-library {
+		PAPERPILE_LIBRARY_ADDRESS="$(get_secret ${ZSH_SECRETS_FILE} PAPERPILE_LIBRARY_ADDRESS)" command ,update-paperpile-library "$@"
+	}
 fi
-
-#--- Secrets for ENV export
-export PAPERPILE_LIBRARY_ADDRESS="$(get_secret ${ZSH_SECRETS_FILE} PAPERPILE_LIBRARY_ADDRESS)"
-
 
 #------ APPS ---------- -----------------------#
 ##--- fzf Fuzzy finder
