@@ -17,3 +17,11 @@ setopt HIST_ALLOW_CLOBBER         # But record it as a clobber in hist
 setopt BEEP                       # Beep on error
 
 setopt NOTIFY                     # Notify when background process updates
+
+#------- expansion ---- -----------------------#
+setopt CORRECT                    # Spell check commands
+setopt RC_EXPAND_PARAM            # Cast to expand arrays (e.g. foo${arr}bar)
+setopt GLOB_COMPLETE              # If we have a glob this will expand it
+setopt NUMERIC_GLOB_SORT          # If obviously numeric, expand as such
+setopt EXTENDED_GLOB              # #~^ become glob expandable
+setopt NOMATCH                    # If globbing fails, return error, rather than returning NULL arr

@@ -14,7 +14,6 @@ export EDITOR=vim
 export PATH="${HOME}/.docker/bin:${PATH}"
 ##--- OrbStack ---
 export PATH="${PATH}:${HOME}/.orbstack/bin"
-fpath+="${HOME}/.orbstack/shell/completions/zsh"
 
 #------ PACKAGE MANAGER -----------------------#
 export PATH="${HOME}/bin:${PATH}"  # personal apps

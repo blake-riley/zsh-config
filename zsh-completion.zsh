@@ -1,11 +1,14 @@
 #!/usr/bin/env zsh
 
-#--- Homebrew zsh completion
-fpath=(${HOMEBREW_PREFIX}/share/zsh-completions $fpath)
-fpath=(${HOMEBREW_PREFIX}/share/zsh/site-functions $fpath)
-
-#--- Personal zsh completions
-fpath=($HOME/.zsh/zsh-completions $fpath)
+#--- Completion functions: all fpath changes must come before compinit
+typeset -U fpath
+fpath=(
+	${HOME}/.zsh/zsh-completions                        # personal completions (first match wins)
+	${HOMEBREW_PREFIX}/share/zsh/site-functions(N-/)    # installed by Homebrew formulae
+	${HOMEBREW_PREFIX}/share/zsh-completions(N-/)       # the zsh-completions formula
+	$fpath                                              # existing entries, incl. zsh's own functions
+	${HOME}/.orbstack/shell/completions/zsh(N-/)        # OrbStack
+)
 
 #----- fzf completion - -----------------------#
 [ -f "${HOMEBREW_PREFIX}/opt/fzf/shell/completion.zsh" ] && source "${HOMEBREW_PREFIX}/opt/fzf/shell/completion.zsh"
@@ -14,15 +17,6 @@ fpath=($HOME/.zsh/zsh-completions $fpath)
 zstyle ':completion:*' completer _expand _complete _ignored _correct _approximate
 zstyle ':completion:*' matcher-list '' 'm:{[:lower:]}={[:upper:]}' 'r:|[._-]=* r:|=*'
 zstyle :compinstall filename '$HOME/.zshrc'
-
-setopt CORRECT                    # Spell check commands
-
-setopt RC_EXPAND_PARAM            # Cast to expand arrays (e.g. foo${arr}bar)
-
-setopt GLOB_COMPLETE              # If we have a glob this will expand it
-setopt NUMERIC_GLOB_SORT          # If obviously numberic, expand as such
-setopt EXTENDED_GLOB              # #~^ become glob expandable
-setopt NOMATCH                    # If globbing fails, return error, rather than returning NULL arr
 
 zstyle ':completion:*:default' list-prompt '%S%M matches%s'  # Don't prompt for a huge list, page it!
 zstyle ':completion:*:default' menu 'select=0'               # Don't prompt for a huge list, menu it!
@@ -40,4 +34,15 @@ zle -N expand-or-complete-with-dots
 bindkey "^I" expand-or-complete-with-dots
 
 #----- zsh modules ---- -----------------------#
-autoload -U compinit && compinit
+# Full check once a day; otherwise trust the dump (-C). After installing new
+# completions, run `rm ~/.zcompdump` to pick them up immediately.
+autoload -Uz compinit
+() {
+	local dump="${ZDOTDIR:-${HOME}}/.zcompdump"
+	local -a fresh=( ${dump}(Nmh-24) )
+	if (( $#fresh )); then
+		compinit -C -d $dump
+	else
+		compinit -d $dump && touch $dump
+	fi
+}
