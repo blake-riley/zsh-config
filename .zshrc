@@ -57,7 +57,11 @@ case `uname` in
 		if [[ -v TERM_PROGRAM ]] && [[ ${TERM_PROGRAM} == "vscode" ]]
 		then :
 		else
-			${ZSH_HOME}/archey-osx/archey.sh --orange --packager --localip
+			source ${ZSH_HOME}/archey-osx/banner_ip.zsh
+			# the banner goes to stdout; fd 3 returns the addresses to look up
+			{ rows=$(ARCHEY_BACKFILL=1 ${ZSH_HOME}/archey-osx/archey.sh --orange --packager --localip 3>&1 >&4) } 4>&1
+			ipfill_start "${rows}"
+			unset rows
 		fi
 	;;
 esac

@@ -48,17 +48,38 @@ cache=${XDG_CACHE_HOME:-${HOME}/.cache}
 user=${USER}
 hostname=${HOST%.local}
 
-# Public v4 and v6 addresses, cached for 6 hours. A lookup can take seconds on a
-# bad network, so it runs in the background and shows from the next shell on.
+# Public v4 and v6 addresses, shown with their age. Lookups don't delay the
+# prompt, so the 5-minute cache is only there to be kind to OpenDNS. An old or
+# missing one is looked up without waiting: by the calling shell, which
+# rewrites the line in place (ARCHEY_BACKFILL, see banner_ip.zsh beside this), or else in
+# the background for next time. An empty cache file means "no address".
+typeset -A shown stale
 if [[ ${opt_offline} = f ]]; then
+  zmodload -F zsh/stat b:zstat
+  zmodload zsh/datetime
   for v type in 4 A 6 AAAA; do
-    fresh=( ${cache}/archey-ipv${v}(Nmh-6) )
-    if (( $#fresh )); then
-      typeset V${v}="$(<${fresh[1]})"
+    file=${cache}/archey-ipv${v}
+    fresh=( ${file}(Nms-300) )
+    address=
+    [[ -s ${file} ]] && address="$(<${file})"
+    if [[ -n ${address} ]]; then
+      zstat -A mtime +mtime ${file}
+      age=$(( EPOCHSECONDS - mtime[1] ))
+      if (( age < 3600 )); then age="$(( age / 60 ))m"
+      elif (( age < 86400 )); then age="$(( age / 3600 ))h"
+      else age="$(( age / 86400 ))d"
+      fi
+      shown[$v]="${address} (${age} old)"
+    fi
+    (( $#fresh )) && continue
+    if [[ -n ${ARCHEY_BACKFILL} ]]; then
+      # an address known to be missing is retried without reserving a line
+      [[ -e ${file} && -z ${address} ]] || : ${shown[$v]:=looking up...}
+      stale[$v]=${type}
     else
       # dig prints its errors on stdout, so only save the reply if it succeeded
-      { reply=$(dig +time=5 +tries=1 +short myip.opendns.com ${type} @resolver1.opendns.com) &&
-          print -r -- ${reply} >| ${cache}/archey-ipv${v} } </dev/null &>/dev/null &!
+      { reply=$(dig -${v} -p 443 +time=3 +tries=1 +short myip.opendns.com ${type} @resolver1.opendns.com) &&
+          print -r -- ${reply} >| ${file} } </dev/null &>/dev/null &!
     fi
   done
 fi
@@ -126,8 +147,12 @@ field CPU:      "${cpu}"
 field Memory:   "${ram}"
 (( $#disk )) && field Disk: "${disk}"
 [[ -n ${battery} ]] && field Battery: "${battery}%"
-[[ -n ${V4} ]] && field IPv4: "${V4}"
-[[ -n ${V6} ]] && field IPv6: "${V6}"
+typeset -A position
+for v in 4 6; do
+  [[ -n ${shown[$v]} ]] || continue
+  field IPv${v}: "${shown[$v]}"
+  position[$v]=$#fieldlist
+done
 [[ ${opt_localip} = t ]] && field "Local IP:" "${localip}"
 
 logofile=${ARCHEY_LOGO_FILE:-"${HOME}/.config/archey-logo"}
@@ -153,4 +178,10 @@ ${BLUE#   }        ################           ${fieldlist[12]}
 ${BLUE#   }         ####     #####            ${fieldlist[13]}
 ${normal}
 "
+  # Tell the calling shell (on fd 3) what to look up, and how many lines above
+  # the end of the banner each field is (0: no line to rewrite)
+  for v type in ${(kv)stale}; do
+    k=${position[$v]:-0}
+    print -u3 "$v $type $(( k && k <= 13 ? 16 - k : 999 ))"
+  done
 fi
