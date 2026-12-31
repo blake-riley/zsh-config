@@ -29,9 +29,6 @@ alias pipup="pip freeze --local | grep -v '^\-e' | cut -d = -f 1 | xargs pip ins
 #---- brew fetch outdated ---------------------#
 alias brewfetch="brew outdated | cut -d ' ' -f 1 | xargs brew fetch"
 
-#---- intel homebrew -- -----------------------#
-[[ ${HOMEBREW_PREFIX} == /opt/homebrew && -x /usr/local/bin/brew ]] && alias oldbrew=/usr/local/bin/brew
-
 #------- copying ------ -----------------------#
 alias cpv="rsync -poghb --backup-dir=/tmp/rsync -e /dev/null --progress --"
 
