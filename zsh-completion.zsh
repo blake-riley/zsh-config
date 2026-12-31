@@ -3,7 +3,7 @@
 #--- Completion functions: all fpath changes must come before compinit
 typeset -U fpath
 fpath=(
-	${HOME}/.zsh/zsh-completions                        # personal completions (first match wins)
+	${ZSH_HOME}/zsh-completions                         # personal completions (first match wins)
 	${HOMEBREW_PREFIX}/share/zsh/site-functions(N-/)    # installed by Homebrew formulae
 	${HOMEBREW_PREFIX}/share/zsh-completions(N-/)       # the zsh-completions formula
 	$fpath                                              # existing entries, incl. zsh's own functions

@@ -1,55 +1,48 @@
 # Blake Riley
-# .zshrc
-
+# .zshrc -- interactive shells
+#
 # (hattip: https://github.com/spicycode/ze-best-zsh-config)
 # (hattip: http://zanshin.net/2013/02/02/zsh-configuration-from-the-ground-up/)
+#
+# What goes where:
+#   .zshenv    every shell, including scripts: keep tiny
+#   .zprofile  login shells: PATH & environment (via exports.zsh)
+#   .zshrc     interactive shells: options, aliases, completion, keys, prompt
+#
+# Keep startup fast: no `$(brew --prefix)` (use $HOMEBREW_PREFIX), no `uname`
+# (use $OSTYPE), and test for commands with `(( $+commands[foo] ))`.
 
-###############################################
-###############################################
-#############   ZSH environment   #############
-###############################################
-###############################################
+: ${ZSH_HOME:=${HOME}/.zsh}
 
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block, everything else may go below.
+# Environment normally comes from .zprofile; cover non-login shells without it.
+[[ -n ${ZSH_EXPORTS_LOADED} ]] || source ${ZSH_HOME}/exports.zsh
+
+#----- all interactive shells -----------------#
+source ${ZSH_HOME}/functions.zsh
+source ${ZSH_HOME}/setopt.zsh
+source ${ZSH_HOME}/history.zsh
+source ${ZSH_HOME}/colors.zsh
+source ${ZSH_HOME}/aliases.zsh
+[[ -f ${ZSH_HOME}/servers.zsh ]] && source ${ZSH_HOME}/servers.zsh
+autoload -Uz zcalc
+
+#----- terminal only: order matters -----------#
+# Powerlevel10k instant prompt. Nothing below may print or read from the console.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-
-#----- Homebrew prefix (`brew --prefix` is slow) -#
-if [[ -x /opt/homebrew/bin/brew ]]; then
-	export HOMEBREW_PREFIX=/opt/homebrew   # Apple silicon
-elif [[ -x /usr/local/bin/brew ]]; then
-	export HOMEBREW_PREFIX=/usr/local      # Intel
-fi
-
-#----- zsh modules ---- -----------------------#
-autoload -U promptinit && promptinit
-# autoload -U compinit && compinit
-autoload -U zsh-mime-setup && zsh-mime-setup
-autoload -U zcalc
-
-source ${HOME}/.zsh/plugins/evalcache/evalcache.plugin.zsh
-
-source ${HOME}/.zsh/functions.zsh
-source ${HOME}/.zsh/editing.zsh         # selects the vi keymap: before any bindkey
-source ${HOME}/.zsh/zsh-completion.zsh  # NB: this does compinit
-source ${HOME}/.zsh/bindkeys.zsh        # fzf: wraps the Tab binding, so after completion
+source ${ZSH_HOME}/plugins/evalcache/evalcache.plugin.zsh
 if [[ ${TERM_PROGRAM} == "iTerm.app" ]]; then
-	source ${HOME}/.zsh/iterm2_shell_integration.zsh
+	source ${ZSH_HOME}/iterm2_shell_integration.zsh
 fi
-source ${HOME}/.zsh/colors.zsh
-source ${HOME}/.zsh/setopt.zsh
-source ${HOME}/.zsh/exports.zsh
-source ${HOME}/.zsh/aliases.zsh
-[[ -f ${HOME}/.zsh/servers.zsh ]] && source ${HOME}/.zsh/servers.zsh
-source ${HOME}/.zsh/history.zsh
-source ${HOME}/.zsh/zsh_hooks.zsh
-source ${HOME}/.zsh/user_apps.zsh
-source ${HOME}/.zsh/prompt.zsh
-source ${HOME}/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source ${ZSH_HOME}/editing.zsh         # selects the vi keymap: before any bindkey
+source ${ZSH_HOME}/zsh-completion.zsh  # NB: this does compinit
+source ${ZSH_HOME}/bindkeys.zsh        # fzf: wraps the Tab binding, so after completion
+source ${ZSH_HOME}/user_apps.zsh
+source ${ZSH_HOME}/zsh_hooks.zsh
+source ${ZSH_HOME}/prompt.zsh
+source ${ZSH_HOME}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh  # must be last
 
 #--- final commands --- ----------------#
 case `uname` in
@@ -57,10 +50,7 @@ case `uname` in
 		if [[ -v TERM_PROGRAM ]] && [[ ${TERM_PROGRAM} == "vscode" ]]
 		then :
 		else
-			${HOME}/.zsh/archey-osx/archey.sh --orange --packager --localip
+			${ZSH_HOME}/archey-osx/archey.sh --orange --packager --localip
 		fi
 	;;
 esac
-
-# Rust toolchain (Homebrew rustup proxies first; ~/.cargo/bin holds cargo-installed tools)
-export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"

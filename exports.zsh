@@ -1,82 +1,87 @@
 #!/usr/bin/env zsh
+# Environment variables and PATH. Sourced by .zprofile (or by .zshrc in a
+# non-login shell with no inherited environment). Avoid running commands here.
 
-# Keep only the first copy of each PATH entry: a nested shell inherits PATH and
-# would otherwise add the shim directories (and others) a second time
-typeset -U path PATH
-
-#------ SECURITY ------ -----------------------#
-export GPG_TTY="$(tty)"
-
-#------ COMPILING ----- -----------------------#
-# export ARCHFLAGS='-arch x86_64'
+export ZSH_EXPORTS_LOADED=1
 
 #------ EDITING ------- -----------------------#
 export EDITOR=vim
 
-#------ VIRTUAL MACHINES ----------------------#
-##--- Docker ---
-export PATH="${HOME}/.docker/bin:${PATH}"
-##--- OrbStack ---
-export PATH="${PATH}:${HOME}/.orbstack/bin"
-
 #------ PACKAGE MANAGER -----------------------#
-export PATH="${HOME}/bin:${PATH}"  # personal apps
-export PATH="${HOME}/.iterm2/bin:${PATH}"  # iterm2_shell_integrations
-
-# Homebrew path
-export PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:$PATH"
-
+if [[ -x /opt/homebrew/bin/brew ]]; then
+	export HOMEBREW_PREFIX=/opt/homebrew   # Apple silicon
+elif [[ -x /usr/local/bin/brew ]]; then
+	export HOMEBREW_PREFIX=/usr/local      # Intel
+fi
 # export HOMEBREW_BUILD_FROM_SOURCE=1
 case ${HOST} in
 	*Tangor*)	unset HOMEBREW_CASK_OPTS ;;
-	*)		export HOMEBREW_CASK_OPTS="--appdir=${HOME}/Applications" ;;
+	*)		    export HOMEBREW_CASK_OPTS="--appdir=${HOME}/Applications" ;;
 esac
 
-#------ DIRENV -----------------------#
-if exist direnv; then
-	_evalcache direnv hook zsh
-fi
+#------ PATH ---------- -----------------------#
+# First entry wins. (N-/) drops directories that don't exist. -U keeps only the
+# first copy of each entry, so nested shells don't add the shim directories (and
+# others) a second time.
+typeset -U path PATH
+path=(
+	# Language toolchains: ahead of Homebrew, so their versions win
+	${HOMEBREW_PREFIX}/opt/rustup/bin(N-/)      # Rust: rustup proxies
+	${HOME}/.cargo/bin(N-/)                     # Rust: cargo-installed tools
+	${HOME}/.local/bin(N-/)                     # Python: uv tools & uv-managed pythons, pipx
+	${HOME}/.pyenv/shims(N-/)                   # Python: remove once moved to uv
+	${HOME}/.rbenv/shims(N-/)                   # Ruby
+	${HOME}/opt/ambertools22/amber22/bin(N-/)   # Amber
+	
+	# Personal apps
+	${HOME}/bin(N-/)                            # personal apps
+
+	# Homebrew
+	${HOMEBREW_PREFIX}/bin(N-/)
+	${HOMEBREW_PREFIX}/sbin(N-/)
+
+	# App helpers
+	${HOME}/.iterm2/bin(N-/)                    # iterm2_shell_integrations
+	${HOME}/.docker/bin(N-/)                    # Docker
+
+	# Inherited: system directories from /etc/paths and /etc/paths.d
+	$path
+
+	# Extras: searched last, so they never shadow anything above
+	${HOME}/.orbstack/bin(N-/)                  # OrbStack
+	${HOME}/.arkade/bin(N-/)                    # Kubernetes (arkade k3s)
+	${HOME}/.lmstudio/bin(N-/)                  # LM Studio
+	/Applications/APBS.app/Contents/MacOS(N-/)  # APBS
+	/opt/xds/bin(N-/)                           # XDS
+)
+export PATH
+
+#------ SECRETS ------- -----------------------#
+# Locations only: values are decrypted on use (see user_apps.zsh)
+export EJSON_KEYDIR="${HOME}/.local/share/ejson"
+export ZSH_SECRETS_FILE="${HOME}/.zsh/.secrets.ejson"
 
 #------ LANGUAGES ----- -----------------------#
-##--- Android ---
+##--- Python: pyenv (legacy: delete this block once moved to uv)
+if [[ -d ${HOME}/.pyenv ]]; then
+	export PYENV_ROOT="${HOME}/.pyenv"
+	export PIPENV_PYTHON="${PYENV_ROOT}/shims/python"
+fi
+##--- Python: micromamba
+if [[ -x ${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba ]]; then
+	export MAMBA_EXE="${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba"
+	export MAMBA_ROOT_PREFIX="${HOME}/.micromamba"
+fi
+##--- Android
 [[ -d ${HOME}/Library/Android/sdk ]] && export ANDROID_HOME="${HOME}/Library/Android/sdk"
 
-##--- Ruby ---
-# ruby<2.4 is not compatible with openssl@1.1 (https://github.com/rbenv/ruby-build/issues/1353#issuecomment-573414540)
-#   We're well past that now, so I'm leaving this here as a historical artefact.
-#   export RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix)/opt/openssl@1.0"
-[[ -d ${HOME}/.rbenv/shims ]] && export PATH="${HOME}/.rbenv/shims:${PATH}"
-
-##--- Rust ---
-export PATH="${HOME}/.cargo/bin:${PATH}"
-
-##--- Haskell ---
-#export PATH="${HOME}/.cabal/bin:${PATH}"  # Haskell
-
-##--- Perl ---
-#export PERL5LIB="${HOME}/perl5/lib/perl5${PERL5LIB+:}${PERL5LIB}"
-#export PERL_LOCAL_LIB_ROOT="${HOME}/perl5${PERL_LOCAL_LIB_ROOT+:}${PERL_LOCAL_LIB_ROOT}"
-#export PERL_MB_OPT="--install_base \"${HOME}/perl5\""
-#export PERL_MM_OPT="INSTALL_BASE=${HOME}/perl5"
-#export PATH="${HOME}/perl5/bin${PATH+:}${PATH}"
-
-##--- Python ---
-###-- pyenv
-export PYENV_ROOT="${HOME}/.pyenv"
-[[ -d ${PYENV_ROOT}/shims ]] && export PATH="${PYENV_ROOT}/shims:${PATH}"
-
-###-- mamba
-# >>> mamba initialize >>>
-if [[ -n ${HOMEBREW_PREFIX} ]]; then
-	export MAMBA_EXE="${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba";
-	export MAMBA_ROOT_PREFIX="${HOME}/.micromamba";
+#------ APPS ---------- -----------------------#
+##--- Amber
+if [[ -d ${HOME}/opt/ambertools22 ]]; then
+	export AMBERHOME="${HOME}/opt/ambertools22/amber22"
+	export CPPTRAJHOME="${HOME}/opt/ambertools22/amber22_src/AmberTools/src/cpptraj"
 fi
+##--- Rosetta
+[[ -d ${HOMEBREW_PREFIX}/opt/rosetta/database ]] && export ROSETTA3_DB="${HOMEBREW_PREFIX}/opt/rosetta/database"
 
-###-- pipenv
-export PIPENV_PYTHON="${PYENV_ROOT}/shims/python"
-
-###-- pipx
-export PATH="${HOME}/.local/bin:${PATH}"  # pipx
-
-#----- LMSTUDIO ----- -----------------------#
-export PATH="${PATH}:${HOME}/.lmstudio/bin"
+return 0  # don't leak a failed [[ ]] test as this file's status
