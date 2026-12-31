@@ -4,6 +4,7 @@
 typeset -U fpath
 fpath=(
 	${ZSH_HOME}/zsh-completions                         # personal completions (first match wins)
+	${HOME}/.local/share/zsh/site-functions(N-/)        # hand-installed, machine-specific
 	${HOMEBREW_PREFIX}/share/zsh/site-functions(N-/)    # installed by Homebrew formulae
 	${HOMEBREW_PREFIX}/share/zsh-completions(N-/)       # the zsh-completions formula
 	$fpath                                              # existing entries, incl. zsh's own functions
