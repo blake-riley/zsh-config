@@ -1,5 +1,9 @@
 #!/usr/bin/env zsh
 
+# Keep only the first copy of each PATH entry: a nested shell inherits PATH and
+# would otherwise add the shim directories (and others) a second time
+typeset -U path PATH
+
 #------ SECURITY ------ -----------------------#
 export GPG_TTY="$(tty)"
 
@@ -41,17 +45,7 @@ fi
 # ruby<2.4 is not compatible with openssl@1.1 (https://github.com/rbenv/ruby-build/issues/1353#issuecomment-573414540)
 #   We're well past that now, so I'm leaving this here as a historical artefact.
 #   export RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix)/opt/openssl@1.0"
-if exist rbenv; then
-	_evalcache rbenv init --no-rehash - zsh;
-	() {  # cached rbenv rehash
-		rbenvrehashfile="${XDG_CACHE_HOME:-${HOME}/.cache}/last-rbenv-rehash"
-		if [ -e "$rbenvrehashfile" ] && test `find "$rbenvrehashfile" -mmin -360`; then
-			:  # don't rehash if less than 6 hrs old
-		else
-			command rbenv rehash && touch $rbenvrehashfile;
-		fi
-	}
-fi
+[[ -d ${HOME}/.rbenv/shims ]] && export PATH="${HOME}/.rbenv/shims:${PATH}"
 
 ##--- Rust ---
 export PATH="${HOME}/.cargo/bin:${PATH}"
@@ -69,26 +63,13 @@ export PATH="${HOME}/.cargo/bin:${PATH}"
 ##--- Python ---
 ###-- pyenv
 export PYENV_ROOT="${HOME}/.pyenv"
-export PATH="${PYENV_ROOT}/bin:${PATH}"
-if exist pyenv; then
-	_evalcache pyenv init --path --no-rehash - zsh; # ~15 ms, no-rehash saves ~125 ms (pyenv/pyenv#784)
-	() {  # cached pyenv rehash
-		pyenvrehashfile="${XDG_CACHE_HOME:-${HOME}/.cache}/last-pyenv-rehash"
-		if [ -e "$pyenvrehashfile" ] && test `find "$pyenvrehashfile" -mmin -360`; then
-			:  # don't rehash if less than 6 hrs old
-		else
-			command pyenv rehash && touch $pyenvrehashfile;
-		fi
-	}
-fi
-# if exist pyenv-virtualenv-init; then _evalcache pyenv-virtualenv-init -; fi
+[[ -d ${PYENV_ROOT}/shims ]] && export PATH="${PYENV_ROOT}/shims:${PATH}"
 
 ###-- mamba
 # >>> mamba initialize >>>
 if [[ -n ${HOMEBREW_PREFIX} ]]; then
 	export MAMBA_EXE="${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba";
 	export MAMBA_ROOT_PREFIX="${HOME}/.micromamba";
-	if [ -x "${MAMBA_EXE}" ]; then _evalcache "${MAMBA_EXE}" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX"; fi;
 fi
 
 ###-- pipenv
