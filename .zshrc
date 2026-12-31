@@ -23,10 +23,17 @@ source ${ZSH_HOME}/setopt.zsh
 source ${ZSH_HOME}/history.zsh
 source ${ZSH_HOME}/colors.zsh
 source ${ZSH_HOME}/aliases.zsh
+source ${ZSH_HOME}/tools.zsh           # pyenv, rbenv, micromamba, brew: agents use these
 [[ -f ${ZSH_HOME}/servers.zsh ]] && source ${ZSH_HOME}/servers.zsh
 autoload -Uz zcalc
 
+# Everything below is for a person at a terminal. Agents, editors and scripts
+# that load this file without one stop here.
+[[ -t 1 && ${TERM} != dumb ]] || return 0
+
 #----- terminal only: order matters -----------#
+setopt NO_CLOBBER                      # Don't allow > to overwrite file (breaks agents)
+
 # Powerlevel10k instant prompt. Nothing below may print or read from the console.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"

@@ -9,8 +9,7 @@ setopt PUSHD_SILENT               # No more annoying pushd messages...
 setopt PUSHD_TO_HOME              # blank pushd goes to home
 
 #------- modules ------ -----------------------#
-setopt NO_CLOBBER                 # Don't allow > to overwrite file
-setopt HIST_ALLOW_CLOBBER         # But record it as a clobber in hist
+setopt HIST_ALLOW_CLOBBER         # Record > as >| in hist (NO_CLOBBER is set in .zshrc)
 
 #setopt MULTIOS                    # Now we can pipe to multiple outputs!
 
