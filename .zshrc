@@ -34,17 +34,17 @@ autoload -U zcalc
 source ${HOME}/.zsh/plugins/evalcache/evalcache.plugin.zsh
 
 source ${HOME}/.zsh/functions.zsh
+source ${HOME}/.zsh/editing.zsh         # selects the vi keymap: before any bindkey
 source ${HOME}/.zsh/zsh-completion.zsh  # NB: this does compinit
+source ${HOME}/.zsh/bindkeys.zsh        # fzf: wraps the Tab binding, so after completion
 if [[ ${TERM_PROGRAM} == "iTerm.app" ]]; then
 	source ${HOME}/.zsh/iterm2_shell_integration.zsh
 fi
 source ${HOME}/.zsh/colors.zsh
 source ${HOME}/.zsh/setopt.zsh
 source ${HOME}/.zsh/exports.zsh
-source ${HOME}/.zsh/editing.zsh
 source ${HOME}/.zsh/aliases.zsh
 [[ -f ${HOME}/.zsh/servers.zsh ]] && source ${HOME}/.zsh/servers.zsh
-source ${HOME}/.zsh/bindkeys.zsh
 source ${HOME}/.zsh/history.zsh
 source ${HOME}/.zsh/zsh_hooks.zsh
 source ${HOME}/.zsh/user_apps.zsh

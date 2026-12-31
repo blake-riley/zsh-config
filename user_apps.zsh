@@ -16,21 +16,6 @@ if (( $+commands[ejson] && $+commands[jq] )); then
 fi
 
 #------ APPS ---------- -----------------------#
-##--- fzf Fuzzy finder
-() {
-	if exist fzf; then
-		local fzf_executable="$(readlink -f $(which fzf))"
-		local fzf_prefix="${fzf_executable%/bin/fzf}"
-		if [[ ! "$PATH" == *${fzf_prefix}/bin* ]]; then
-			if [ -d "${fzf_prefix}" ]; then
-				# export PATH="${PATH:+${PATH}:}${fzf_prefix}/bin"
-				[[ $- == *i* ]] && source "${fzf_prefix}/shell/completion.zsh" 2> /dev/null
-				source "${fzf_prefix}/shell/key-bindings.zsh"
-			fi
-		fi
-	fi
-}
-
 ##--- APBS
 [[ -d /Applications/APBS.app ]] && export PATH="${PATH}:/Applications/APBS.app/Contents/MacOS"
 ##--- Amber

@@ -33,11 +33,6 @@ if exist direnv; then
 	_evalcache direnv hook zsh
 fi
 
-#------ FZF --------------------------#
-if exist fzf; then
-	_evalcache fzf --zsh
-fi
-
 #------ LANGUAGES ----- -----------------------#
 ##--- Android ---
 [[ -d ${HOME}/Library/Android/sdk ]] && export ANDROID_HOME="${HOME}/Library/Android/sdk"

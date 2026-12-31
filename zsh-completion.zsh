@@ -10,9 +10,6 @@ fpath=(
 	${HOME}/.orbstack/shell/completions/zsh(N-/)        # OrbStack
 )
 
-#----- fzf completion - -----------------------#
-[ -f "${HOMEBREW_PREFIX}/opt/fzf/shell/completion.zsh" ] && source "${HOMEBREW_PREFIX}/opt/fzf/shell/completion.zsh"
-
 #----- completion ----- -----------------------#
 zstyle ':completion:*' completer _expand _complete _ignored _correct _approximate
 zstyle ':completion:*' matcher-list '' 'm:{[:lower:]}={[:upper:]}' 'r:|[._-]=* r:|=*'
