@@ -66,6 +66,8 @@ export ZSH_SECRETS_FILE="${ZSH_HOME:-${HOME}/.zsh}/.secrets.ejson"
 if [[ -d ${HOME}/.pyenv ]]; then
 	export PYENV_ROOT="${HOME}/.pyenv"
 fi
+##--- Python: uv (work machine: MAC + 10 characters)
+[[ ${HOST} =~ '^MAC[A-Z0-9]{10}' ]] && export UV_SYSTEM_CERTS=true  # Fixes trusted-host issues with company proxy
 ##--- Python: micromamba
 if [[ -x ${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba ]]; then
 	export MAMBA_EXE="${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba"
