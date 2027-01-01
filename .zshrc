@@ -33,6 +33,9 @@ autoload -Uz zcalc
 #----- terminal only: order matters -----------#
 setopt NO_CLOBBER                      # Don't allow > to overwrite file (breaks agents)
 
+source ${ZSH_HOME}/archey-osx/banner.zsh
+banner_start                           # runs in the background until banner_show
+
 # Powerlevel10k instant prompt. Nothing below may print or read from the console.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
@@ -48,19 +51,6 @@ source ${ZSH_HOME}/bindkeys.zsh        # fzf: wraps the Tab binding, so after co
 source ${ZSH_HOME}/user_apps.zsh
 source ${ZSH_HOME}/zsh_hooks.zsh
 source ${ZSH_HOME}/prompt.zsh
-source ${ZSH_HOME}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh  # must be last
+source ${ZSH_HOME}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh  # after all widgets
 
-#--- final commands --- ----------------#
-case `uname` in
-	Darwin)
-		if [[ -v TERM_PROGRAM ]] && [[ ${TERM_PROGRAM} == "vscode" ]]
-		then :
-		else
-			source ${ZSH_HOME}/archey-osx/banner_ip.zsh
-			# the banner goes to stdout; fd 3 returns the addresses to look up
-			{ rows=$(ARCHEY_BACKFILL=1 ${ZSH_HOME}/archey-osx/archey.sh --orange --packager --localip 3>&1 >&4) } 4>&1
-			ipfill_start "${rows}"
-			unset rows
-		fi
-	;;
-esac
+banner_show

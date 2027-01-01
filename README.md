@@ -26,7 +26,7 @@ _If you are powerless to secure these files (usually to 755), then add '-u' to t
 | `.zshrc` | interactive shells | sources the modules below, in order |
 
 - Always: `functions`, `setopt`, `history`, `aliases`, `tools`, `servers`
-- Only with a terminal: `editing`, `zsh-completion`, `bindkeys`, `user_apps`, `zsh_hooks`, `prompt`
+- Only with a terminal: `archey-osx/banner`, `editing`, `zsh-completion`, `bindkeys`, `user_apps`, `zsh_hooks`, `prompt`
 
 ## Dependencies:
 
