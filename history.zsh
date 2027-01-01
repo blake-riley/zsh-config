@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
 
 #------- history ------ -----------------------#
-HIST_STAMPS="yyyy-mm-dd"
-HISTSIZE=10000
+alias history='history -i'
+HISTSIZE=10_000
 HISTFILE=~/.zsh_history
-SAVEHIST=1000000
+SAVEHIST=1_000_000_000
 setopt APPEND_HISTORY             # Append history to $HISTFILE
 setopt INC_APPEND_HISTORY         # Append to history after every command
 setopt SHARE_HISTORY              # Share history between multiple shells
