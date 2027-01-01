@@ -14,6 +14,7 @@ opt_orange_color=f
 opt_offline=f
 opt_localip=f
 opt_packager=f
+opt_logo=f
 for arg in "$@"; do
   case ${arg} in
     -p|--packager) opt_packager=t ;;
@@ -22,6 +23,7 @@ for arg in "$@"; do
     --orange)      opt_nocolor=f opt_force_color=t opt_orange_color=t ;;
     -o|--offline)  opt_offline=t ;;
     -l|--localip)  opt_localip=t ;;
+    --logo)        opt_logo=t ;;
     -h|--help)
       print "Archey OS X 1.6.1
 
@@ -32,7 +34,8 @@ Usage: $0 [options]
   -c --color     Force the color on (overrides --nocolor).
      --orange    Make the apple logo appear orange (overrides --nocolor).
   -o --offline   Disable the IP address check.
-  -l --localip   Show local IP address"
+  -l --localip   Show local IP address
+     --logo      Show only the logo, without any values."
       exit 0
       ;;
     *)
@@ -43,6 +46,54 @@ Usage: $0 [options]
 done
 
 cache=${XDG_CACHE_HOME:-${HOME}/.cache}
+
+# Set up colors if:
+# * stdout is a tty
+# * the user hasn't turned it off
+# * or if we're forcing color
+if [[ ( -t 1 && ${opt_nocolor} = f ) || ${opt_force_color} = t ]]; then
+  if [[ ${opt_orange_color} = t ]]; then
+    RED=$'\e[38;5;166m' GREEN=$RED YELLOW=$RED BLUE=$RED PURPLE=$RED
+  else
+    RED=$'\e[31m' GREEN=$'\e[32m' YELLOW=$'\e[33m' BLUE=$'\e[34m' PURPLE=$'\e[35m'
+  fi
+  textColor=$'\e[36m'
+  normal=$'\e(B\e[m'
+fi
+
+# Print the logo, with whatever is in fieldlist beside it
+draw() {
+logofile=${ARCHEY_LOGO_FILE:-"${HOME}/.config/archey-logo"}
+if [[ -e ${logofile} ]]; then
+  setopt KSH_ARRAYS  # logo files count fields from 0, as in bash
+  source "${logofile}"
+else
+  # The ${foo#  } is a cheat: it strips nothing, but pads every name to the same
+  # width, so the logo lines up here as it does on screen
+  print -r -- "
+${GREEN#  }                 ###               ${fieldlist[1]}
+${GREEN#  }               ####                ${fieldlist[2]}
+${GREEN#  }               ###                 ${fieldlist[3]}
+${GREEN#  }       #######    #######          ${fieldlist[4]}
+${YELLOW# }     ######################        ${fieldlist[5]}
+${YELLOW# }    #####################          ${fieldlist[6]}
+${RED#    }    ####################           ${fieldlist[7]}
+${RED#    }    ####################           ${fieldlist[8]}
+${RED#    }    #####################          ${fieldlist[9]}
+${PURPLE# }     ######################        ${fieldlist[10]}
+${PURPLE# }      ####################         ${fieldlist[11]}
+${BLUE#   }        ################           ${fieldlist[12]}
+${BLUE#   }         ####     #####            ${fieldlist[13]}
+${normal}
+"
+  fi
+}
+
+# Just the logo, to hold the banner's place while the values are gathered
+if [[ ${opt_logo} = t ]]; then
+  draw
+  exit 0
+fi
 
 # System Variables
 user=${USER}
@@ -115,20 +166,6 @@ done
 max=${cap[MaxCapacity]:-0}
 (( max > 0 )) && battery=$(printf '%.2f' $(( 100.0 * ${cap[CurrentCapacity]:-0} / max )))
 
-# Set up colors if:
-# * stdout is a tty
-# * the user hasn't turned it off
-# * or if we're forcing color
-if [[ ( -t 1 && ${opt_nocolor} = f ) || ${opt_force_color} = t ]]; then
-  if [[ ${opt_orange_color} = t ]]; then
-    RED=$'\e[38;5;166m' GREEN=$RED YELLOW=$RED BLUE=$RED PURPLE=$RED
-  else
-    RED=$'\e[31m' GREEN=$'\e[32m' YELLOW=$'\e[33m' BLUE=$'\e[34m' PURPLE=$'\e[35m'
-  fi
-  textColor=$'\e[36m'
-  normal=$'\e(B\e[m'
-fi
-
 if [[ ${opt_packager} = t ]]; then
   kegs=( ${HOMEBREW_PREFIX:-/opt/homebrew}/Cellar/*(N) )
   packages=$#kegs
@@ -155,31 +192,12 @@ for v in 4 6; do
 done
 [[ ${opt_localip} = t ]] && field "Local IP:" "${localip}"
 
-logofile=${ARCHEY_LOGO_FILE:-"${HOME}/.config/archey-logo"}
-if [[ -e ${logofile} ]]; then
-  setopt KSH_ARRAYS  # logo files count fields from 0, as in bash
-  source "${logofile}"
-else
-  # The ${foo#  } is a cheat: it strips nothing, but pads every name to the same
-  # width, so the logo lines up here as it does on screen
-  print -r -- "
-${GREEN#  }                 ###               ${fieldlist[1]}
-${GREEN#  }               ####                ${fieldlist[2]}
-${GREEN#  }               ###                 ${fieldlist[3]}
-${GREEN#  }       #######    #######          ${fieldlist[4]}
-${YELLOW# }     ######################        ${fieldlist[5]}
-${YELLOW# }    #####################          ${fieldlist[6]}
-${RED#    }    ####################           ${fieldlist[7]}
-${RED#    }    ####################           ${fieldlist[8]}
-${RED#    }    #####################          ${fieldlist[9]}
-${PURPLE# }     ######################        ${fieldlist[10]}
-${PURPLE# }      ####################         ${fieldlist[11]}
-${BLUE#   }        ################           ${fieldlist[12]}
-${BLUE#   }         ####     #####            ${fieldlist[13]}
-${normal}
-"
-  # Tell the calling shell (on fd 3) what to look up, and how many lines above
-  # the end of the banner each field is (0: no line to rewrite)
+draw
+
+# Tell the calling shell (on fd 3) what to look up, and how many lines above the
+# end of the banner each field is (0: no line to rewrite). A custom logo puts
+# the fields elsewhere, so there is nothing to report.
+if [[ ! -e ${logofile} ]]; then
   for v type in ${(kv)stale}; do
     k=${position[$v]:-0}
     print -u3 "$v $type $(( k && k <= 13 ? 16 - k : 999 ))"
