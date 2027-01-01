@@ -45,7 +45,7 @@ if (( $+commands[rbenv] )); then
 	_lazy_init rbenv ${commands[rbenv]} init --no-rehash - zsh
 	_rehash_stale rbenv
 fi
-##--- Python: pyenv (legacy: delete this block once moved to uv)
+##--- Python: pyenv
 if (( $+commands[pyenv] )); then
 	_lazy_init pyenv ${commands[pyenv]} init --path --no-rehash - zsh
 	_rehash_stale pyenv

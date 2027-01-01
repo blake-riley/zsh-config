@@ -29,7 +29,7 @@ path=(
 	${HOMEBREW_PREFIX}/opt/rustup/bin(N-/)      # Rust: rustup proxies
 	${HOME}/.cargo/bin(N-/)                     # Rust: cargo-installed tools
 	${HOME}/.local/bin(N-/)                     # Python: uv tools & uv-managed pythons, pipx
-	${HOME}/.pyenv/shims(N-/)                   # Python: remove once moved to uv
+	${HOME}/.pyenv/shims(N-/)                   # Python: pyenv
 	${HOME}/.rbenv/shims(N-/)                   # Ruby
 	${HOME}/opt/ambertools22/amber22/bin(N-/)   # Amber
 	
@@ -62,7 +62,7 @@ export EJSON_KEYDIR="${HOME}/.local/share/ejson"
 export ZSH_SECRETS_FILE="${ZSH_HOME:-${HOME}/.zsh}/.secrets.ejson"
 
 #------ LANGUAGES ----- -----------------------#
-##--- Python: pyenv (legacy: delete this block once moved to uv)
+##--- Python: pyenv
 if [[ -d ${HOME}/.pyenv ]]; then
 	export PYENV_ROOT="${HOME}/.pyenv"
 fi
