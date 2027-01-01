@@ -65,7 +65,6 @@ export ZSH_SECRETS_FILE="${HOME}/.zsh/.secrets.ejson"
 ##--- Python: pyenv (legacy: delete this block once moved to uv)
 if [[ -d ${HOME}/.pyenv ]]; then
 	export PYENV_ROOT="${HOME}/.pyenv"
-	export PIPENV_PYTHON="${PYENV_ROOT}/shims/python"
 fi
 ##--- Python: micromamba
 if [[ -x ${HOMEBREW_PREFIX}/opt/micromamba/bin/micromamba ]]; then

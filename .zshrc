@@ -21,7 +21,6 @@
 source ${ZSH_HOME}/functions.zsh
 source ${ZSH_HOME}/setopt.zsh
 source ${ZSH_HOME}/history.zsh
-source ${ZSH_HOME}/colors.zsh
 source ${ZSH_HOME}/aliases.zsh
 source ${ZSH_HOME}/tools.zsh           # pyenv, rbenv, micromamba, brew: agents use these
 [[ -f ${ZSH_HOME}/servers.zsh ]] && source ${ZSH_HOME}/servers.zsh
