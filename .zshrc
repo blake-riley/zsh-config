@@ -41,7 +41,6 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-source ${ZSH_HOME}/plugins/evalcache/evalcache.plugin.zsh
 if [[ ${TERM_PROGRAM} == "iTerm.app" ]]; then
 	source ${ZSH_HOME}/iterm2_shell_integration.zsh
 fi

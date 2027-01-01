@@ -6,8 +6,7 @@
 #------ HELPERS ------- -----------------------#
 # _lazy_init <name> <command...>: define <name> as a stub that loads its real
 # shell integration the first time it is called.
-# The stub runs `eval` itself instead of using _evalcache, because it must not
-# depend on any helper: agent shells (Claude Code) copy functions from a
+# The stub runs `eval` itself and must not depend on any helper: agent shells (Claude Code) copy functions from a
 # snapshot that leaves out names starting with `_`. The price is running the
 # init command on the first call in each shell.
 function _lazy_init {
