@@ -24,4 +24,4 @@ bindkey -M vicmd "??" history-beginning-search-forward
 bindkey '\e[2~' overwrite-mode         # insert key
 bindkey '\e[3~' delete-char            # delete key
 
-export KEYTIMEOUT=1
+KEYTIMEOUT=1                           # read by zsh only: no need to export

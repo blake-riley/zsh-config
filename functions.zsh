@@ -81,21 +81,6 @@ function fix_airplay {
   sudo kill `ps -ax | grep 'coreaudiod' | grep 'sbin' |awk '{print $1}'`
 }
 
-# Detect empty enter, execute git status if in git dir
-# code from: https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/magic-enter/magic-enter.plugin.zsh
-magic-enter () {
-        if [[ -z $BUFFER ]]; then
-          if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-            echo -ne '\n'
-            git status 
-            echo -ne '\n\n'
-          fi
-          zle redisplay
-        else
-          zle accept-line
-        fi
-}
-
 function exist () {
   command -v $1 1>/dev/null 2>&1
 }  # POSIX standard

@@ -59,7 +59,7 @@ export PATH
 #------ SECRETS ------- -----------------------#
 # Locations only: values are decrypted on use (see tools.zsh)
 export EJSON_KEYDIR="${HOME}/.local/share/ejson"
-export ZSH_SECRETS_FILE="${HOME}/.zsh/.secrets.ejson"
+export ZSH_SECRETS_FILE="${ZSH_HOME:-${HOME}/.zsh}/.secrets.ejson"
 
 #------ LANGUAGES ----- -----------------------#
 ##--- Python: pyenv (legacy: delete this block once moved to uv)
