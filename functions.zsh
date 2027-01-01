@@ -1,20 +1,17 @@
 #!/usr/bin/env zsh
 
+# Compile the large startup files. zsh uses foo.zwc only while it is newer than
+# foo, so an edit is never hidden. Runs in the background from .zshrc.
 function zsh_recompile {
-  autoload -U zrecompile
-  rm -f ~/.zsh/*.zwc
-  [[ -f ~/.zshrc ]] && zrecompile -p ~/.zshrc
-  [[ -f ~/.zshrc.zwc.old ]] && rm -f ~/.zshrc.zwc.old
-
-  for f in ~/.zsh/**/*.zsh; do
-    [[ -f $f ]] && zrecompile -p $f
-    [[ -f $f.zwc.old ]] && rm -f $f.zwc.old
+  local f
+  for f in ${ZSH_HOME}/powerlevel10k.custom.zsh \
+           ${ZSH_HOME}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+           ${ZSH_HOME}/plugins/zsh-syntax-highlighting/highlighters/main/main-highlighter.zsh \
+           ${ZDOTDIR:-${HOME}}/.zcompdump; do
+    [[ ! -f $f || $f.zwc -nt $f ]] && continue
+    # -U: don't expand aliases. Rename into place, so no shell reads half a file.
+    zcompile -U $f.$$.zwc $f && mv -f $f.$$.zwc $f.zwc
   done
-
-  [[ -f ~/.zcompdump ]] && zrecompile -p ~/.zcompdump
-  [[ -f ~/.zcompdump.zwc.old ]] && rm -f ~/.zcompdump.zwc.old
-
-  source ~/.zshrc
 }
 
 function gitignoreio() {

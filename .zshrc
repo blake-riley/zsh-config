@@ -53,3 +53,4 @@ source ${ZSH_HOME}/prompt.zsh
 source ${ZSH_HOME}/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh  # after all widgets
 
 banner_show
+zsh_recompile </dev/null &>/dev/null &!  # for the next shell
